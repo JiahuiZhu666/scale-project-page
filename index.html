@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn Skills, Not Tasks: Continual Reinforcement Learning with a Reusable, Protected Skill Library</title>
-<meta name="claude:search" content="Academic project page for a continual reinforcement learning paper on reusable, protected robot skills (SCALE), laid out like the Nerfies research page template. A centered title with pill links sits above a grid of autoplaying Meta-World robot clips; below are the abstract, an interactive viewer that shows which program stage and skill variant runs at each step, a method flow diagram, results with hand-written task programs compared against Nevo-CRL, and BibTeX.">
+<meta name="claude:search" content="SCALE project page for continual reinforcement learning with a reusable skill library. Includes the SCALE framework for skill composition, selection and in-task learning, interactive Meta-World rollouts, and results for supplied and language-model-generated programs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 /* VOICE research project page in the Nerfies / Voyager / Eureka template family: calm, exact, every number from the paper or the runs
    IDEA the standard academic project page: centered title block with pill links, video teaser grid, Abstract, then the paper's sections
    PICTURE an autoplaying grid of eight rollout clips under the title, then the interactive stage-by-stage viewer
-   COLOUR white / night #141517, titles #363636, text #4a4a4a, Bulma blue #3273dc links, #f5f5f5 bands; skills blue/orange/green; SCALE teal vs Nevo-CRL brown
+   COLOUR white / night #141517, titles #363636, text #4a4a4a, Bulma blue #3273dc links, #f5f5f5 bands; skills blue/orange/green; SCALE teal, SCALE-LM purple, Nevo-CRL brown
    TYPE Google Sans titles + Noto Sans text, as in the Nerfies template
    LAYOUT 960px text column and 1152px media column, centered section titles; teaser 4 across, 2 on phones */
 :root{color-scheme:light dark;
@@ -22,7 +22,7 @@
 --move:light-dark(#1d64e8,#5c93ff);--grasp:light-dark(#e8590c,#ff8a3d);--push:light-dark(#1f8f45,#3cc172);
 --release:light-dark(#7a828c,#9aa3ad);--rec:light-dark(#c92a2a,#ff6b6b);
 --move-t:light-dark(#e3edff,#16233d);--grasp-t:light-dark(#ffeadb,#3a2414);--push-t:light-dark(#dcf3e4,#12301e);--release-t:light-dark(#eceef1,#20252d);
---scale:light-dark(#008b9e,#1aa0ab);--base:light-dark(#b5651d,#d47a35);
+--scale:light-dark(#008b9e,#1aa0ab);--scale-lm:light-dark(#7656a0,#bb9de5);--base:light-dark(#b5651d,#d47a35);
 --s-train:light-dark(#008b9e,#1aa0ab);--s-dec:light-dark(#d39400,#c98f0c);--s-init:light-dark(#b0479a,#d46cb6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -129,14 +129,12 @@ figure{margin:0}
 figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .figc{text-align:center;max-width:90ch;margin-left:auto;margin-right:auto}
 .scroll{overflow-x:auto}
-.flow{min-width:760px;width:100%;height:auto;display:block;color:var(--ink)}
-.flow text{font:13px 'Noto Sans',sans-serif;fill:currentColor}
-.flow .hl{fill:var(--scale)}
+.framework-figure a{display:block;border:1px solid var(--rule);border-radius:8px;background:#fff}
+.framework-figure img{display:block;width:100%;height:auto;border-radius:inherit}
 .comp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 44px;margin-top:30px}
 @media(max-width:820px){.comp{grid-template-columns:minmax(0,1fr)}}
 .comp h3{font-size:1.25rem}
 .comp p{font-size:15.5px;margin:0}
-.eq{font-family:'STIX Two Math','Cambria Math','Latin Modern Math',serif;font-size:19px;margin:8px 0 0;white-space:nowrap;overflow-x:auto;color:var(--ink)}
 .level{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:18px 24px;margin:8px 0 30px;text-align:center}
 .level b{display:block;font:500 clamp(30px,3.2vw,40px)/1.1 'Google Sans','Noto Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .level span{display:block;font-size:14px;color:var(--mute);max-width:22em;margin:4px auto 0}
@@ -146,8 +144,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .row .val{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
 .track{position:relative;height:28px}
 .track .grid{position:absolute;top:0;bottom:0;border-left:1px solid var(--rule)}
-.dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
-.mean{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;box-shadow:0 0 0 2px var(--bg)}
+.interval{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px}
+.mean{position:absolute;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:2px}
 .axis{display:grid;grid-template-columns:6.5rem minmax(0,1fr) 4.6rem;gap:10px;font-size:13px;color:var(--mute)}
 .axis .ticks{position:relative;height:18px}
 .axis .ticks span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
@@ -181,8 +179,6 @@ ol.pipe b{display:block;font:500 1.0625rem 'Google Sans','Noto Sans',sans-serif;
 ol.pipe span{font-size:14.5px}
 .trow{display:grid;grid-template-columns:9.5rem minmax(0,1fr) 6.4rem;gap:10px;align-items:center;min-height:30px;font-size:14px;color:var(--ink)}
 .trow .val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dot.r2{background:var(--bg)!important;border:2.5px solid var(--ink);box-shadow:none}
-.dot.r1{background:var(--ink)!important}
 .lg1,.lg2{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 #cmp td:first-child{min-width:8.5em}
 #cmp td.n{white-space:normal}
@@ -231,7 +227,7 @@ footer p{max-width:80ch;margin:0 auto 6px}
 <section class="section" id="abstract"><div class="c-desk">
 <h2 class="stitle">Abstract</h2>
 <div class="just">
-<p>Continual reinforcement learning must retain and extend competence under resource limits, yet a new task need not require a new motor capability. We study whether selective acquisition of reusable motor skills can reduce redundant learning and capacity consumption in program-conditioned continual learning, where each task supplies grounded skill calls. SCALE tests existing compositions, uses execution failures to nominate one skill for adaptation, and trains that skill inside complete task rollouts in a shared masked actor. We recommend immutable skill versions and pinned task bindings so that refinement adds a new behavior without changing earlier policies, and characterize the assumptions needed for this protection. An existing in-place-refinement prototype reports 0.948 final success on a 20-task Meta-World stream using 3.84M total interaction steps, compared with 0.831 and 20.4M for the evaluated Nevo-CRL baseline, with 11 tasks requiring no gradient training. These preliminary results motivate controlled tests of reuse, diagnosis, capacity, and retention; they do not yet evaluate immutable refinement or isolate reuse from the supplied program prior.</p>
+<p>Continual reinforcement learning methods usually train and protect a separate policy for each task, even when a new task could be solved with skills learned on earlier ones. We study continual RL at the level of skills, where each task comes with a program of skill calls and the agent maintains a library of controllers. We propose SCALE (Skill Composition and Adaptive Library Expansion). For a new task, SCALE first scores combinations of existing controllers on complete task episodes and accepts the task without training if one succeeds. Otherwise, it uses the failed episodes to choose one skill and trains it inside the full task. Within a fixed-width actor, the trained skill is either a separate variant, which leaves earlier tasks unchanged, or a refinement of a shared controller, which is accepted only if success on the new task improves and its commands stay close to those recorded for each earlier task. On a stream of 20 Meta-World tasks, SCALE solves 11 tasks without gradient updates in every run and reaches 94.8% success in 3.84M environment steps with a forgetting of 0.004, compared with 83.1% in 20.40M steps for Nevo-CRL, which uses a different actor and supervision. On 16 held-out tasks screened with scripted controllers, the frozen library reaches 56.1% success without training. With programs generated by a language model, SCALE reaches 88.6% on the stream and 68.3% on the held-out tasks.</p>
 </div>
 </div></section>
 
@@ -260,101 +256,87 @@ footer p{max-width:80ch;margin:0 auto 6px}
 </div></section>
 
 <section class="section" id="method"><div class="c-wide">
-<h2 class="stitle">Method</h2>
-<p class="lead">For every arriving task, SCALE scores bindings of existing skill variants by executing the whole program. A binding that reaches the threshold is kept with no gradient step and no new neurons. Otherwise failures are attributed to one skill, that skill is refined or branched, and it is trained inside complete task rollouts while every other variant stays fixed.</p>
-<figure>
-<div class="scroll"><svg class="flow" viewBox="0 0 1000 320" role="img" aria-label="SCALE loop: score bindings of existing skills; if the best score reaches 0.85 keep the binding with no training; otherwise attribute failures to one variant, refine or branch it, train it in full task rollouts, accept or restore, and rescore.">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
-<g fill="none" stroke="currentColor" stroke-width="1.5">
-<rect x="20" y="30" width="150" height="64" rx="8"/><rect x="210" y="30" width="170" height="64" rx="8"/><rect x="420" y="30" width="160" height="64" rx="32"/>
-<rect x="620" y="30" width="170" height="64" rx="8" stroke="var(--scale)" stroke-width="2.5"/><rect x="830" y="30" width="150" height="64" rx="8"/>
-<rect x="420" y="140" width="160" height="64" rx="8"/><rect x="620" y="140" width="170" height="64" rx="8"/><rect x="830" y="140" width="150" height="64" rx="8"/>
-<rect x="620" y="250" width="360" height="56" rx="8"/>
-</g>
-<g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar)">
-<line x1="170" y1="62" x2="208" y2="62"/><line x1="380" y1="62" x2="418" y2="62"/><line x1="580" y1="62" x2="618" y2="62" stroke="var(--scale)" stroke-width="2.5"/><line x1="790" y1="62" x2="828" y2="62"/>
-<line x1="500" y1="94" x2="500" y2="138"/><line x1="580" y1="172" x2="618" y2="172"/><line x1="790" y1="172" x2="828" y2="172"/><line x1="905" y1="204" x2="905" y2="248"/>
-<polyline points="620,278 295,278 295,96"/>
-</g>
-<text x="95" y="57" text-anchor="middle">Task i + supplied</text><text x="95" y="75" text-anchor="middle">program</text>
-<text x="295" y="57" text-anchor="middle">Score bindings by</text><text x="295" y="75" text-anchor="middle">full-task execution</text>
-<text x="500" y="57" text-anchor="middle">Best score</text><text x="500" y="75" text-anchor="middle">≥ η = 0.85 ?</text>
-<text x="705" y="57" text-anchor="middle" font-weight="700">Keep binding</text><text x="705" y="75" text-anchor="middle">no gradient training</text>
-<text x="905" y="57" text-anchor="middle">Store behavior</text><text x="905" y="75" text-anchor="middle">memories, next task</text>
-<text x="500" y="167" text-anchor="middle">Attribute failures</text><text x="500" y="185" text-anchor="middle">to one variant v</text>
-<text x="705" y="167" text-anchor="middle">Refine v, or branch</text><text x="705" y="185" text-anchor="middle">a new variant</text>
-<text x="905" y="167" text-anchor="middle">Train v in full task</text><text x="905" y="185" text-anchor="middle">rollouts, others fixed</text>
-<text x="800" y="274" text-anchor="middle">Accept if task success rises ≥ 0.10 and old-task</text><text x="800" y="292" text-anchor="middle">action drift ≤ 0.02; otherwise restore the library</text>
-<text x="599" y="54" class="hl" font-weight="700" text-anchor="middle">yes</text><text x="512" y="122">no</text><text x="440" y="270">rescore</text>
-</svg></div>
-<figcaption class="figc">Algorithm 1 as a loop. Rescoring repeats until success reaches 0.85, the 10⁶-step task budget is used, two rounds gain less than 0.05, or no eligible skill type remains; the best binding seen is kept. All scoring, training, selection and memory-collection steps are counted as interaction.</figcaption>
+<h2 class="stitle">SCALE Framework</h2>
+<p class="lead">SCALE learns a binding for each task program by assigning one controller variant to each skill type. Each variant is a subnetwork selected by a binary neuron mask within a shared, fixed-width actor.</p>
+<figure class="framework-figure">
+<a href="figures/scale-rollout-overview.pdf" aria-label="Open the SCALE rollout overview PDF">
+<img src="figures/scale-rollout-overview.png" alt="SCALE uses full shelf-placement episodes to score existing controller combinations. If none succeeds often enough, rollout failures identify a skill to branch or refine before retesting the task." width="2505" height="1425" loading="lazy" decoding="async">
+</a>
+<figcaption class="figc">The shelf-placement example traces skill composition, selection from failed rollouts, and in-task learning. Select the figure to view the PDF.</figcaption>
 </figure>
 <div class="comp">
-<div><h3>Skills live in one masked actor</h3><p>A skill variant is a binary neuron mask over a shared 4096×3 actor. A task binds one variant per skill type, and repeated calls of that type share it with different targets, so one move controller performs both approach and carry. The initial move is learned once by imitation in a scene outside the stream.</p></div>
-<div><h3>Reuse is tested by running the task</h3><p>Candidates per type are its base variant plus its three newest, so a round scores at most 4<sup>|K<sub>i</sub>|</sup> bindings. Isolated skill scores are not enough: a grasp can lift the object yet hold it in a way that fails the next carry.</p></div>
-<div><h3>Learning happens in task context</h3><p>The selected variant samples actions only at its own active steps, while the other variants act deterministically and stay fixed. Its start states come from the preceding calls and monitor recoveries, with no separate skill environment. SAC with per-variant critics; move and push relabel goals within each stage segment.</p></div>
-<div><h3>Other variants are protected</h3><p>An update for variant v leaves every parameter used by another variant unchanged. A branch adds capacity across layers; a refinement adds final-layer units with zero outgoing weights and is accepted only if archived old-task behavior does not drift.</p>
-<p class="eq">Δθ<sub>e</sub> = 0 &nbsp;if&nbsp; e ∈ ⋃<sub>u≠v</sub> 𝒮<sub>u</sub></p></div>
+<div><h3>Skill Composition</h3><p>For each skill type, SCALE considers its first variant and its three most recent variants. It scores their combinations on complete task episodes and stores the best binding without gradient updates if it reaches 85% success. If a required skill type is missing, SCALE learns its first variant inside the task before scoring.</p></div>
+<div><h3>Skill Selection</h3><p>Each failed episode votes for the skill type at its first drop or stall that triggered a retry, or at its first timeout if there was no retry. SCALE normally selects the eligible type with the most votes. It tries refinement when the variant serves at most two earlier tasks, has a saved critic, has not been refined on the current task, and receives no failure vote in at least 60% of the episodes that reach that skill type. Otherwise it trains a branch.</p></div>
+<div><h3>Skill Learning</h3><p>SCALE trains the selected controller with soft actor-critic during full task episodes. The other controllers run deterministically with fixed bindings, and only the selected controller’s transitions enter its replay buffer. SCALE evaluates candidate snapshots on the complete task.</p></div>
+<div><h3>Branch or refine</h3><p>A branch uses spare neurons and freezes the parameters that existing variants use. It enters the library at 50% full-task success. A refinement adds final-layer neurons with zero-initialized outgoing weights to a shared variant. It is accepted only if current-task success rises by at least 10 percentage points and mean squared command drift stays at or below 0.02 on each earlier task’s archived inputs. Otherwise SCALE restores the original controller and mask.</p></div>
 </div>
+<p class="cap">SCALE rescores bindings after each learning round. When success reaches 85%, the remaining budget cannot support another round, gains stall, or no eligible skill type remains, it stores the best binding observed and archives input–command pairs from successful episodes.</p>
 </div></section>
 
 <section class="section" id="results" style="padding-top:12px"><div class="c-wide">
 <h2 class="stitle">Results</h2>
-<p class="lead">A person writes a program template for each task. The learner meets 20 Meta-World tasks one after another and never resets its skill library; three training runs are compared with Nevo-CRL, and the final protocol is 100 episodes per task on held-out environment seeds 7 and 8.</p>
-<h3 class="part" id="res-hand">94.8% final success with 3.84M steps, against 83.1% and 20.4M for Nevo-CRL</h3>
+<p class="lead">We evaluate on 20 Meta-World tasks, starting with CW10 and adding ten tasks without resetting the skill library. SCALE uses supplied programs. For SCALE-LM, JEV generates a program once per task with <code>gpt-6.1-sol</code> and freezes it before training.</p>
+<h3 class="part" id="res-hand">94.8% success in 3.84M steps on the 20-task stream</h3>
 <div class="figs level">
-<div><b>11 / 20</b><span>tasks accepted without gradient training, in every run</span></div>
-<div><b>8–11</b><span>skill variants in the final library</span></div>
-<div><b>81.2%</b><span>less total interaction than Nevo-CRL</span></div>
-<div><b>56.1%</b><span>success on 16 selected held-out tasks, frozen library</span></div>
+<div><b>11 / 20</b><span>tasks SCALE accepted without gradient training in every run</span></div>
+<div><b>12 / 20</b><span>tasks SCALE-LM accepted without gradient training in both runs</span></div>
+<div><b>81.2%</b><span>less total interaction for SCALE compared with Nevo-CRL</span></div>
+<div><b>68.3%</b><span>SCALE-LM success on 16 screened held-out tasks</span></div>
 </div>
 <div class="two">
-<figure class="chart"><h3>Final 20-task success, each training run</h3>
+<figure class="chart"><h3>Final success on the 20-task stream</h3>
 <div id="dots"></div>
-<figcaption>Dots are runs; the black bar is the mean. SCALE runs 0.965, 0.926, 0.954; Nevo-CRL (CL-strict selection) 0.828, 0.853, 0.812.</figcaption></figure>
+<figcaption>Vertical marks show means. Horizontal spans show one population standard deviation on either side.</figcaption></figure>
 <figure class="chart"><h3>Total interaction on the 20-task stream (M steps)</h3>
 <div id="steps"></div>
-<div class="legend"><span><i style="background:var(--s-train)"></i>Training</span><span><i style="background:var(--s-dec)"></i>Decisions: scoring, selection, memories</span><span><i style="background:var(--s-init)"></i>Move initialization</span></div>
-<figcaption>Means over three runs, including failed training attempts. Evaluation-only episodes are excluded.</figcaption></figure>
+<div class="legend"><span><i style="background:var(--s-train)"></i>Training</span><span><i style="background:var(--s-dec)"></i>Decisions</span><span><i style="background:var(--s-init)"></i>Move initialization</span></div>
+<figcaption>Decision steps include binding scoring, snapshot selection and archive collection for SCALE and SCALE-LM, and population selection for Nevo-CRL.</figcaption></figure>
 </div>
 <div class="scroll" style="margin-top:30px"><table>
-<caption>Table 1. Continual performance and interaction (mean ± SD across three runs). Nevo-CRL uses CL-strict selection and the same final evaluation episodes.</caption>
-<thead><tr><th>Metric</th><th class="n">SCALE</th><th class="n">Nevo-CRL</th></tr></thead>
+<caption>Benchmark results (mean ± population standard deviation across three runs, two for SCALE-LM). Final stream success uses 100 evaluation episodes per task on seeds unused in training or selection. A dash denotes an unreported or inapplicable metric.</caption>
+<thead><tr><th scope="col">Metric</th><th class="n" scope="col">Nevo-CRL</th><th class="n" scope="col">SCALE</th><th class="n" scope="col">SCALE-LM</th></tr></thead>
 <tbody>
-<tr><td>20-task success</td><td class="n">0.948 ± 0.016</td><td class="n">0.831 ± 0.017</td></tr>
-<tr><td>20-task training steps (M)</td><td class="n">2.31 ± 0.32</td><td class="n">20.00</td></tr>
-<tr><td>20-task total interaction (M)</td><td class="n">3.84 ± 0.65</td><td class="n">20.40</td></tr>
+<tr><th scope="row">Final stream success</th><td class="n">83.1 ± 1.7%</td><td class="n">94.8 ± 1.6%</td><td class="n">88.6 ± 1.1%</td></tr>
+<tr><th scope="row">Forgetting</th><td class="n">—</td><td class="n">0.004 ± 0.004</td><td class="n">0.000 ± 0.000</td></tr>
+<tr><th scope="row">Tasks without gradient training</th><td class="n">0 / 20</td><td class="n">11 / 20</td><td class="n">12 / 20</td></tr>
+<tr><th scope="row">Training steps (M)</th><td class="n">20.00</td><td class="n">2.31 ± 0.32</td><td class="n">2.68 ± 0.90</td></tr>
+<tr><th scope="row">Decision steps (M)</th><td class="n">0.40</td><td class="n">1.32 ± 0.34</td><td class="n">1.21 ± 0.29</td></tr>
+<tr><th scope="row">Initialization steps (M)</th><td class="n">—</td><td class="n">0.21</td><td class="n">0.21</td></tr>
+<tr><th scope="row">Total interaction (M)</th><td class="n">20.40</td><td class="n">3.84 ± 0.65</td><td class="n">4.09 ± 1.19</td></tr>
+<tr><th scope="row">Held-out success</th><td class="n">—</td><td class="n">56.1 ± 4.4%</td><td class="n">68.3 ± 5.3%</td></tr>
 </tbody></table></div>
+<p class="cap">The comparison reflects differences in actor and supervision. Nevo-CRL uses a 2048×3 actor, current-task-only population selection (CL-strict), and 1M training steps per task. SCALE uses a 4096×3 actor, supplied programs, shaped skill rewards, geometric features, and one-time move imitation.</p>
 
 <div class="two" style="margin-top:40px">
-<div><h3>Reuse goes beyond the initial move skill</h3>
-<p>The initial move controller serves 18 tasks in each run, and a single grasp variant serves six to nine. Final-layer union masks occupy part of the 4096 units:</p>
+<div><h3>Reuse and library size</h3>
+<p>The three SCALE runs finish with 8–11 variants for 20 tasks. The initial move controller serves 18 tasks in each run, and a single grasp variant serves six to nine. SCALE-LM finishes with 9 and 10 variants.</p>
 <div id="occ"></div>
-<p class="small mute" style="margin-top:10px">Allocated final-layer units, not physical model size: the full backbone, critics, masks, bindings and behavior memories are stored separately.</p></div>
-<div><h3>Earlier tasks are mostly retained</h3>
-<p>On the first ten tasks of the stream, the same libraries score 96.7 ± 1.6% right after task 10 and still 95.9 ± 2.3% after task 20. Accepted refinements of shared variants still cause individual regressions:</p>
-<div class="scroll"><table><thead><tr><th>Refined for</th><th>Earlier task</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody>
-<tr><td>shared push variant</td><td>handle-press-side</td><td class="n">1.00</td><td class="n">0.95</td></tr>
-<tr><td>door-open</td><td>window-close</td><td class="n">1.00</td><td class="n">0.83</td></tr>
+<p class="small mute" style="margin-top:10px">The bars show the share of 4,096 final-layer neurons used by SCALE. Critics, masks, bindings and archives require additional storage.</p></div>
+<div><h3>Retention after refinement</h3>
+<p>Forgetting measures the average drop from each task’s success when first learned to its success after task 20. It is 0.004 for SCALE and 0.000 for SCALE-LM. Two accepted refinements account for SCALE’s forgetting.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Refinement</th><th scope="col">Earlier task</th><th class="n" scope="col">Before</th><th class="n" scope="col">After</th></tr></thead><tbody>
+<tr><td>Shared push variant</td><td>handle-press-side</td><td class="n">1.00</td><td class="n">0.95</td></tr>
+<tr><td>Shared variant refined for door-open</td><td>window-close</td><td class="n">1.00</td><td class="n">0.83</td></tr>
 </tbody></table></div>
-<p class="small mute" style="margin-top:10px">The window-close drop passed the action-drift check.</p></div>
+<p class="small mute" style="margin-top:10px">Both refinements passed the drift check on archived commands. Small command changes can still alter later states during closed-loop execution.</p></div>
 </div>
 
 <div class="two" style="margin-top:40px">
-<div><h3>The frozen library composes some held-out tasks</h3>
-<p>Frozen after task 20, each type bound to its most-used variant, no further learning: 56.1 ± 4.4% mean success on 16 tasks, eight of them at 90% or more (hand-insert 100%, pick-place-wall 95%, box-close 92%). Door-unlock, plate-slide-back-side and sweep stay at 0.</p>
-<p class="small mute">Programs and tasks were chosen with a scripted feasibility test: 16 of 29 candidates whose best template reached 0.5 with scripted controllers. The same programs with scripted controllers reach 92.8%, a reference rather than an upper bound (plate-slide: learned 98%, scripted 56%).</p></div>
+<div><h3>Transfer with a frozen library</h3>
+<p>After task 20, each skill type uses its most-used variant from the stream, with no target-task binding search or training. SCALE averages 56.1% success and reaches at least 90% on eight of the 16 tasks. SCALE-LM averages 68.3%.</p>
+<p>Among 29 candidates, we keep the 16 whose best program template reaches at least 50% success with scripted controllers. The supplied programs with scripted controllers average 92.8% on this screened set.</p>
+<p class="small mute">Program choices matter. SCALE-LM solves sweep and handle-press, where SCALE scores 0% and 33%, respectively. On the stream, the generated window-close program calls only move, and SCALE-LM scores 0% on that task.</p></div>
 <div><h3>Component checks</h3>
-<div class="scroll"><table><thead><tr><th>Test</th><th>Condition</th><th class="n">Result</th></tr></thead><tbody>
-<tr><td rowspan="2">Hammer grasp, steps to 0.85</td><td>Inside full task rollouts</td><td class="n">150k, 150k, 125k</td></tr>
-<tr><td>Separate skill environment</td><td class="n">200k, 133k, 200k</td></tr>
-<tr><td rowspan="3">Object dislodged during carry (10 tasks × 40 eps)</td><td>Generic monitor recovery</td><td class="n">90.2%</td></tr>
-<tr><td>No recovery</td><td class="n">42.2%</td></tr>
-<tr><td>Task-specific recovery rules</td><td class="n">91.8%</td></tr>
-<tr><td>Failure attribution</td><td>Deliberately weakened skill found</td><td class="n">8 / 10</td></tr>
-</tbody></table></div></div>
+<div class="scroll"><table><thead><tr><th scope="col">Test</th><th scope="col">Condition</th><th class="n" scope="col">Result</th></tr></thead><tbody>
+<tr><td rowspan="2">Hammer grasp, mean steps to 85% success</td><td>Inside full task episodes</td><td class="n">142k</td></tr>
+<tr><td>Separate skill environment</td><td class="n">177k</td></tr>
+<tr><td rowspan="3">Success after an object is dislodged</td><td>No recovery</td><td class="n">42.2%</td></tr>
+<tr><td>Generic monitor</td><td class="n">90.2%</td></tr>
+<tr><td>Task-specific rules</td><td class="n">91.8%</td></tr>
+<tr><td>Failure attribution</td><td>Weakened skill identified</td><td class="n">8 / 10</td></tr>
+</tbody></table></div>
+<p class="small mute" style="margin-top:10px">Training step counts are means over three runs. The recovery and attribution tests use scripted controllers. Recovery covers ten tasks with 40 episodes per task and condition.</p></div>
 </div>
-
 </div></section>
 
 <section class="section" id="bibtex"><div class="c-desk">
@@ -391,13 +373,24 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let D=null,seed='1',task=null,ek=0,step=0,raf=0;
 
 /* ---------- result charts (numbers from the paper) ---------- */
-const RUNS=[['SCALE','var(--scale)',[0.965,0.926,0.954]],['Nevo-CRL','var(--base)',[0.828,0.853,0.812]]];
-const lo=0.78,hi=1.0,px=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
-$('#dots').innerHTML=RUNS.map(([n,c,ys])=>{const m=ys.reduce((a,b)=>a+b)/ys.length;
-  return `<div class="row"><span class="lab">${n}</span><div class="track">${[0.8,0.85,0.9,0.95,1].map(t=>`<span class="grid" style="left:${px(t)}"></span>`).join('')}${ys.map((y,i)=>`<span class="dot" style="left:${px(y)};background:${c}" data-tip="${n}, run ${i+1}: ${y.toFixed(3)}"></span>`).join('')}<span class="mean" style="left:${px(m)};background:var(--ink)" data-tip="${n} mean ${m.toFixed(3)}"></span></div><span class="val">${m.toFixed(3)}</span></div>`}).join('')+
-  `<div class="axis"><span></span><div class="ticks">${[0.8,0.85,0.9,0.95,1].map(t=>`<span style="left:${px(t)}">${t.toFixed(2)}</span>`).join('')}</div><span></span></div>`;
-const STEPS=[['SCALE',[2.31,1.32,0.21],'3.84'],['Nevo-CRL',[20.0,0.40,0],'20.4']],SN=['Training','Decisions','Move initialization'],SC=['var(--s-train)','var(--s-dec)','var(--s-init)'],MAX=21;
-$('#steps').innerHTML=STEPS.map(([n,v,t])=>`<div class="row"><span class="lab">${n}</span><div class="stack" style="width:${(v.reduce((a,b)=>a+b)/MAX*100).toFixed(2)}%">${v.map((x,i)=>x>0?`<i style="flex:${x} 0 0;background:${SC[i]}" data-tip="${n}, ${SN[i].toLowerCase()}: ${x.toFixed(2)}M">${x/MAX>.12?x.toFixed(2)+'M':''}</i>`:'').join('')}</div><span class="val">${t}M</span></div>`).join('')+
+const SUCCESS=[
+  ['SCALE','var(--scale)',94.8,1.6],
+  ['SCALE-LM','var(--scale-lm)',88.6,1.1],
+  ['Nevo-CRL','var(--base)',83.1,1.7],
+];
+const successTicks=[80,85,90,95,100];
+const successPosition=value=>`${((value-78)/22*100).toFixed(2)}%`;
+$('#dots').innerHTML=SUCCESS.map(([name,color,mean,sd])=>{
+  const grid=successTicks.map(tick=>`<span class="grid" style="left:${successPosition(tick)}"></span>`).join('');
+  return `<div class="row"><span class="lab">${name}</span><div class="track" aria-hidden="true">${grid}<span class="interval" style="left:${successPosition(mean-sd)};right:calc(100% - ${successPosition(mean+sd)});background:${color}" data-tip="${name} success ${mean.toFixed(1)} ± ${sd.toFixed(1)}%"></span><span class="mean" style="left:${successPosition(mean)};background:${color}"></span></div><span class="val">${mean.toFixed(1)}%</span></div>`;
+}).join('')+`<div class="axis" aria-hidden="true"><span></span><div class="ticks">${successTicks.map(tick=>`<span style="left:${successPosition(tick)}">${tick}%</span>`).join('')}</div><span></span></div>`;
+const STEPS=[
+  ['SCALE',[2.31,1.32,0.21],3.84],
+  ['SCALE-LM',[2.68,1.21,0.21],4.09],
+  ['Nevo-CRL',[20.00,0.40,0],20.40],
+];
+const SN=['Training','Decisions','Move initialization'],SC=['var(--s-train)','var(--s-dec)','var(--s-init)'],MAX=21;
+$('#steps').innerHTML=STEPS.map(([n,v,t])=>`<div class="row"><span class="lab">${n}</span><div class="stack" style="width:${(t/MAX*100).toFixed(2)}%" aria-hidden="true">${v.map((x,i)=>x>0?`<i style="flex:${x} 0 0;background:${SC[i]}" data-tip="${n}, ${SN[i].toLowerCase()}: ${x.toFixed(2)}M">${x/MAX>.12?x.toFixed(2)+'M':''}</i>`:'').join('')}</div><span class="val">${t.toFixed(2)}M</span></div>`).join('')+
   `<div class="axis"><span></span><div class="ticks">${[0,5,10,15,20].map(t=>`<span style="left:${t/MAX*100}%">${t}</span>`).join('')}</div><span></span></div>`;
 $('#occ').innerHTML=[1484,1126,1510].map((u,i)=>`<div class="row" style="min-height:34px"><span class="lab">Run ${i+1}</span><div class="meter" data-tip="${u} of 4096 units"><i style="width:${(u/4096*100).toFixed(1)}%"></i></div><span class="val">${(u/4096*100).toFixed(1)}%</span></div>`).join('');
 const tip=$('#tip');
